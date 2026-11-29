@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>tg@psiblades333</title>
+<!-- Загрузка Tailwind -->
 <script src="https://cdn.tailwindcss.com"></script>
+<!-- React -->
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- Babel -->
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Шрифты -->
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        fontFamily: { 
-          sans: ['"Fira Code"', 'monospace'], 
-          terminal: ['"VT323"', 'monospace'] 
-        },
+        fontFamily: { sans: ['"Fira Code"', 'monospace'], terminal: ['"VT323"', 'monospace'] },
         colors: {
           term: { DEFAULT: '#00ff41', dark: '#003b00', glow: 'rgba(0, 255, 65, 0.4)' },
           bg: '#050505',
@@ -30,10 +30,9 @@
 </script>
 <style>
   body { background-color: #050505; color: #00ff41; font-family: 'Fira Code', monospace; overflow: hidden; }
-  /* Эффект CRT-монитора (сканлайны) */
+  /* Эффект CRT-монитора */
   body::after {
-    content: " ";
-    display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+    content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
     background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
     z-index: 9999; background-size: 100% 3px, 3px 100%; pointer-events: none; opacity: 0.6;
   }
@@ -50,9 +49,37 @@
 </style>
 </head>
 <body>
-<div id="root"></div>
+
+<div id="root">
+  <!-- Экран загрузки на случай, если библиотеки грузятся долго -->
+  <div style="display:flex; height:100vh; align-items:center; justify-content:center; font-family:'VT323', monospace; font-size:2rem; text-shadow:0 0 10px #00ff41;">
+    &gt; BOOTING_SYSTEM...
+  </div>
+</div>
+
+<script>
+  // Глобальный перехватчик ошибок, чтобы вместо черного экрана был текст
+  window.onerror = function(msg, url, line, col, error) {
+    document.getElementById('root').innerHTML = `
+      <div style="padding: 40px; color: #ff4444; font-family: monospace; background: #111; height: 100vh;">
+        <h1 style="font-size: 24px; border-bottom: 1px solid #ff4444; padding-bottom: 10px;">[FATAL_SYSTEM_ERROR]</h1>
+        <p style="margin-top: 20px;">Приложение не смогло запуститься. Возможные причины:</p>
+        <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.5;">
+          <li>Блокировка CDN (не загрузился React или Firebase).</li>
+          <li>Ошибка в коде.</li>
+        </ul>
+        <div style="margin-top: 20px; padding: 15px; background: #220000; border: 1px solid #ff4444;">
+          <strong>Ошибка:</strong> ${msg}<br>
+          <strong>Строка:</strong> ${line}
+        </div>
+        <p style="margin-top: 20px; color: #888;">Проверьте консоль разработчика (F12), если этот экран не появился.</p>
+      </div>
+    `;
+  };
+</script>
 
 <script type="text/babel" data-type="module">
+// Загружаем Firebase через официальный ESM CDN
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -74,51 +101,29 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// --- КУРС (До 6.5) ---
+// --- КУРС ---
 const COURSE_DATA = [
   { id: 'ch1', title: 'MODULE_01: BASICS', lessons: [
-    { id: '1.1', title: '1.1_FORMULAS', theory: '> Import math.h for math operations.', tasks: [
+    { id: '1.1', title: '1.1_FORMULAS', theory: '> Import math.h', tasks: [
       { id: 't1_1', title: 'FORMULA_1', desc: 'f(x)=√(e^(2.3x))−sin(πx/(x+2/3))+1.7 at x=0.5. Exp: 2.45833.', init: '#include <stdio.h>\n#include <math.h>\nint main(){\n double x=0.5;\n // code\n return 0;\n}', sol: '#include <stdio.h>\n#include <math.h>\nint main(){\n double x=0.5;\n printf("%.5f\\n", sqrt(exp(2.3*x))-sin(M_PI*x/(x+2.0/3.0))+1.7);\n return 0;\n}', exp: '2.45833' }
-    ]},
-    { id: '1.4', title: '1.4_SUMS', theory: '> Accumulate sum in loop.', tasks: [
-      { id: 't1_3', title: 'SUM_1_TO_100', desc: 'Sum from 1 to 100. Exp: 5050.', init: '#include <stdio.h>\nint main(){\n int s=0;\n // code\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int s=0;\n for(int i=1;i<=100;i++) s+=i;\n printf("%d\\n",s);\n return 0;\n}', exp: '5050' }
     ]}
   ]},
   { id: 'ch2', title: 'MODULE_02: ARRAYS', lessons: [
     { id: '2.2', title: '2.2_BRANCHING', theory: '> If inside loop.', tasks: [
       { id: 't2_1', title: 'SUM_EVEN', desc: 'Array {1,2,3,4,5,6}. Sum of even. Exp: 12.', init: '#include <stdio.h>\nint main(){\n int a[]={1,2,3,4,5,6}, s=0;\n // code\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={1,2,3,4,5,6}, s=0;\n for(int i=0;i<6;i++) if(a[i]%2==0) s+=a[i];\n printf("%d\\n",s);\n return 0;\n}', exp: '12' }
     ]},
-    { id: '2.4', title: '2.4_SEARCH', theory: '> Search without break. Use flag.', tasks: [
+    { id: '2.4', title: '2.4_SEARCH', theory: '> Search without break.', tasks: [
       { id: 't2_3', title: 'FIRST_NEGATIVE', desc: 'Array {5,3,-2,7,-1}. Index of first negative. Exp: 2.', init: '#include <stdio.h>\nint main(){\n int a[]={5,3,-2,7,-1}, idx=-1;\n // code\n printf("%d\\n",idx);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={5,3,-2,7,-1}, idx=-1;\n for(int i=0;i<5;i++) if(a[i]<0 && idx==-1) idx=i;\n printf("%d\\n",idx);\n return 0;\n}', exp: '2' }
     ]}
   ]},
-  { id: 'ch3', title: 'MODULE_03: MATRICES', lessons: [
-    { id: '3.1', title: '3.1_MATRIX_SUM', theory: '> 2D arrays.', tasks: [
-      { id: 't3_1', title: 'MATRIX_SUM', desc: 'Matrix 2x2 {{1,2},{3,4}}. Exp: 10.', init: '#include <stdio.h>\nint main(){\n int m[2][2]={{1,2},{3,4}}, s=0;\n // code\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int m[2][2]={{1,2},{3,4}}, s=0;\n for(int i=0;i<2;i++) for(int j=0;j<2;j++) s+=m[i][j];\n printf("%d\\n",s);\n return 0;\n}', exp: '10' }
-    ]}
-  ]},
   { id: 'ch4', title: 'MODULE_04: FUNCTIONS', lessons: [
-    { id: '4.1', title: '4.1_FUNCTIONS', theory: '> Pass array to function.', tasks: [
-      { id: 't4_1', title: 'SUM_ARRAY_FUNC', desc: '{1,2,3} -> 6.', init: '#include <stdio.h>\nint sumArray(int a[], int n){\n // code\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', sol: '#include <stdio.h>\nint sumArray(int a[], int n){\n int s=0; for(int i=0;i<n;i++) s+=a[i]; return s;\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', exp: '6' }
-    ]},
-    { id: '4.3', title: '4.3_MULTIPLE_ARRAYS', theory: '> Process two arrays.', tasks: [
-      { id: 't4_2', title: 'ELEMENT_WISE_SUM', desc: 'A={1,2}, B={10,20} -> 11 22.', init: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={10,20};\n // code\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={10,20};\n for(int i=0;i<2;i++) printf("%d ", A[i]+B[i]);\n printf("\\n");\n return 0;\n}', exp: '11 22' }
+    { id: '4.1', title: '4.1_FUNCTIONS', theory: '> Pass arrays to funcs.', tasks: [
+      { id: 't4_1', title: 'SUM_ARRAY', desc: '{1,2,3} -> 6.', init: '#include <stdio.h>\nint sumArray(int a[], int n){\n // code\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', sol: '#include <stdio.h>\nint sumArray(int a[], int n){\n int s=0; for(int i=0;i<n;i++) s+=a[i]; return s;\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', exp: '6' }
     ]}
   ]},
-  { id: 'ch5', title: 'MODULE_05: DESIGN', lessons: [
-    { id: '5.1', title: '5.1_CONDITION_EXTREMA', theory: '> Max among evens.', tasks: [
-      { id: 't5_1', title: 'MAX_EVEN', desc: '{3,8,2,9,4} -> 8.', init: '#include <stdio.h>\nint main(){\n int a[]={3,8,2,9,4}, m=-1;\n // code\n printf("%d\\n",m);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={3,8,2,9,4}, m=-1;\n for(int i=0;i<5;i++) if(a[i]%2==0 && a[i]>m) m=a[i];\n printf("%d\\n",m);\n return 0;\n}', exp: '8' }
-    ]}
-  ]},
-  { id: 'ch6', title: 'MODULE_06: TEXT & STRUCTS', lessons: [
-    { id: '6.1', title: '6.1_STRUCTS', theory: '> struct data types.', tasks: [
-      { id: 't6_1', title: 'STRUCT_STUDENT', desc: 'Student name "Ivan", grade 5. Print "Ivan 5".', init: '#include <stdio.h>\n#include <string.h>\nstruct Student { char name[50]; int grade; };\nint main(){\n // code\n return 0;\n}', sol: '#include <stdio.h>\n#include <string.h>\nstruct Student { char name[50]; int grade; };\nint main(){\n struct Student s;\n strcpy(s.name, "Ivan");\n s.grade = 5;\n printf("%s %d\\n", s.name, s.grade);\n return 0;\n}', exp: 'Ivan 5' }
-    ]},
-    { id: '6.2', title: '6.2_TEXT_PROC', theory: '> char arrays (strings).', tasks: [
-      { id: 't6_2', title: 'STRING_LENGTH', desc: 'Length of "Hello" (no string.h).', init: '#include <stdio.h>\nint main(){\n char str[]="Hello";\n int len=0;\n // code\n printf("%d\\n",len);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="Hello";\n int len=0;\n while(str[len]!=\'\\0\') len++;\n printf("%d\\n",len);\n return 0;\n}', exp: '5' }
-    ]},
-    { id: '6.5', title: '6.5_TEXT_REPLACE', theory: '> Search and replace in text.', tasks: [
-      { id: 't6_5', title: 'REPLACE_A', desc: 'Replace all "a" with "o" in "data". Exp: "doto".', init: '#include <stdio.h>\nint main(){\n char str[]="data";\n // code\n printf("%s\\n",str);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="data";\n for(int i=0; str[i]!=\'\\0\'; i++) if(str[i]==\'a\') str[i]=\'o\';\n printf("%s\\n",str);\n return 0;\n}', exp: 'doto' }
+  { id: 'ch6', title: 'MODULE_06: TEXT', lessons: [
+    { id: '6.5', title: '6.5_TEXT_REPLACE', theory: '> String processing.', tasks: [
+      { id: 't6_5', title: 'REPLACE_A', desc: 'Replace "a" with "o" in "data". Exp: "doto".', init: '#include <stdio.h>\nint main(){\n char str[]="data";\n // code\n printf("%s\\n",str);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="data";\n for(int i=0; str[i]!=\'\\0\'; i++) if(str[i]==\'a\') str[i]=\'o\';\n printf("%s\\n",str);\n return 0;\n}', exp: 'doto' }
     ]}
   ]}
 ];
@@ -132,7 +137,7 @@ async function runC(code) {
     const data = await res.json();
     if (data.run.stderr) return { success: false, msg: data.run.stderr };
     return { success: true, out: data.run.stdout.trim() };
-  } catch (e) { return { success: false, msg: e.message }; }
+  } catch (e) { return { success: false, msg: "Ошибка сети при компиляции." }; }
 }
 
 // --- КОМПОНЕНТЫ ---
@@ -192,22 +197,19 @@ function RouletteModal({ onClose, stars, setStars, energy, setEnergy, userId }) 
 
   const spin = async () => {
     if (stars < 2 || spinning) return;
-    setSpinning(true);
-    setResult(null);
+    setSpinning(true); setResult(null);
     setStars(s => s - 2);
     
     setTimeout(async () => {
       const win = Math.random() < 0.25;
       if (win) {
         setEnergy(e => e + 1);
-        setResult({ type: 'success', msg: '> СИСТЕМА: ВЫ ВЫБИЛИ ЭНЕРГОС! +1 ЭНЕРГОС' });
+        setResult({ type: 'success', msg: '> ВЫБИЛИ ЭНЕРГОС! +1 ⚡' });
       } else {
-        setResult({ type: 'error', msg: '> СИСТЕМА: ПУСТО. ПОПРОБУЙТЕ ЕЩЕ РАЗ.' });
+        setResult({ type: 'error', msg: '> ПУСТО. ПОПРОБУЙТЕ ЕЩЕ РАЗ.' });
       }
       setSpinning(false);
-      
-      // Синхронизация с БД
-      await setDoc(doc(db, 'users', userId), { stars: win ? stars - 2 : stars - 2, energy: win ? energy + 1 : energy }, { merge: true });
+      await setDoc(doc(db, 'users', userId), { stars: stars - 2, energy: win ? energy + 1 : energy }, { merge: true });
     }, 1500);
   };
 
@@ -219,14 +221,8 @@ function RouletteModal({ onClose, stars, setStars, energy, setEnergy, userId }) 
         <p className="text-xs text-term/50 mb-6">Шанс выбить энергос: 25%</p>
         
         <div className="flex justify-center gap-10 mb-8">
-          <div>
-            <div className="text-3xl text-yellow-400 mb-1">★ {stars}</div>
-            <div className="text-xs text-term/50">ЗВЕЗДЫ</div>
-          </div>
-          <div>
-            <div className="text-3xl text-blue-400 mb-1">⚡ {energy}</div>
-            <div className="text-xs text-term/50">ЭНЕРГОС</div>
-          </div>
+          <div><div className="text-3xl text-yellow-400 mb-1">★ {stars}</div><div className="text-xs text-term/50">ЗВЕЗДЫ</div></div>
+          <div><div className="text-3xl text-blue-400 mb-1">⚡ {energy}</div><div className="text-xs text-term/50">ЭНЕРГОС</div></div>
         </div>
 
         <div className={`h-24 border border-term/30 flex items-center justify-center mb-6 bg-black ${spinning ? 'animate-pulse' : ''}`}>
@@ -251,6 +247,7 @@ function TaskCard({ task, savedCode, onSave, onComplete, isCompleted, addStar })
     setLoading(true);
     setResult({ type: 'info', msg: '> COMPILING SOURCE CODE...' });
     const r = await runC(code);
+    
     if (!r.success) {
       setResult({ type: 'error', msg: `[FATAL_ERROR]\n${r.msg}` });
     } else {
@@ -259,10 +256,7 @@ function TaskCard({ task, savedCode, onSave, onComplete, isCompleted, addStar })
       
       if (success) {
         setResult({ type: 'success', msg: `[ACCESS_GRANTED]\n> OUTPUT: ${r.out}\n> +1 ★ ПОЛУЧЕНО.` });
-        if (!isCompleted) {
-          onComplete();
-          addStar();
-        }
+        if (!isCompleted) { onComplete(); addStar(); }
       } else {
         setResult({ type: 'error', msg: `[ACCESS_DENIED]\n> EXPECTED: ${task.exp}\n> RECEIVED: ${r.out}` });
       }
@@ -335,9 +329,7 @@ function AdminPanel({ onClose, currentUser }) {
   return (
     <div className="absolute inset-0 bg-bg z-50 flex flex-col p-8 overflow-y-auto font-mono">
       <div className="flex justify-between items-center mb-8 border-b border-term/30 pb-4">
-        <h1 className="text-3xl text-term glow-text flex items-center gap-3">
-          <i data-lucide="shield-alert" className="w-8 h-8"></i> ADMIN_TERMINAL
-        </h1>
+        <h1 className="text-3xl text-term glow-text flex items-center gap-3">ADMIN_TERMINAL</h1>
         <button onClick={onClose} className="text-term/60 hover:text-term border border-term/30 px-4 py-2 text-sm">CLOSE_PANEL</button>
       </div>
 
@@ -345,12 +337,7 @@ function AdminPanel({ onClose, currentUser }) {
         <div className="bg-panel border border-term/30 rounded overflow-hidden">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#000000] text-term border-b border-term/30">
-              <tr>
-                <th className="p-4">EMAIL</th>
-                <th className="p-4">STARS ★</th>
-                <th className="p-4">ENERGY ⚡</th>
-                <th className="p-4">ACTIONS</th>
-              </tr>
+              <tr><th className="p-4">EMAIL</th><th className="p-4">STARS</th><th className="p-4">ENERGY</th><th className="p-4">ACTIONS</th></tr>
             </thead>
             <tbody>
               {users.map(u => (
@@ -378,7 +365,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [activeLesson, setActiveLesson] = useState(COURSE_DATA[0].lessons[0]);
   
-  // Стейты геймификации и прогресса
   const [completed, setCompleted] = useState({});
   const [savedCode, setSavedCode] = useState({});
   const [stars, setStars] = useState(0);
@@ -390,34 +376,34 @@ function App() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
-      if (u) {
-        setUser(u);
-        const snap = await getDoc(doc(db, 'users', u.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          setCompleted(data.completed || {});
-          setSavedCode(data.code || {});
-          setStars(data.stars || 0);
-          setEnergy(data.energy || 0);
-        }
-        try {
-          const adminSnap = await getDoc(doc(db, 'config', 'admins'));
-          if (adminSnap.exists()) {
-            setIsAdmin(adminSnap.data().emails.map(e => e.toLowerCase()).includes(u.email.toLowerCase()));
+      try {
+        if (u) {
+          setUser(u);
+          const snap = await getDoc(doc(db, 'users', u.uid));
+          if (snap.exists()) {
+            const data = snap.data();
+            setCompleted(data.completed || {});
+            setSavedCode(data.code || {});
+            setStars(data.stars || 0);
+            setEnergy(data.energy || 0);
           }
-        } catch(e) {}
-      } else {
-        setUser(null);
-        setCompleted({}); setSavedCode({}); setStars(0); setEnergy(0); setIsAdmin(false);
+          try {
+            const adminSnap = await getDoc(doc(db, 'config', 'admins'));
+            if (adminSnap.exists()) {
+              setIsAdmin(adminSnap.data().emails.map(e => e.toLowerCase()).includes(u.email.toLowerCase()));
+            }
+          } catch(e) {}
+        } else {
+          setUser(null); setCompleted({}); setSavedCode({}); setStars(0); setEnergy(0); setIsAdmin(false);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
     return unsub;
   }, []);
-
-  useEffect(() => {
-    if (window.lucide) window.lucide.createIcons();
-  }, [activeLesson, completed, user, showAdmin, showRoulette]);
 
   const saveProgress = async (lid, code) => {
     if (!user) return;
@@ -451,15 +437,11 @@ function App() {
       {showAdmin && <AdminPanel onClose={() => setShowAdmin(false)} currentUser={user} />}
       {showRoulette && <RouletteModal onClose={() => setShowRoulette(false)} stars={stars} setStars={setStars} energy={energy} setEnergy={setEnergy} userId={user.uid} />}
 
-      {/* Боковая панель */}
       <aside className="w-80 bg-panel border-r border-term/30 flex flex-col">
         <div className="p-4 border-b border-term/30 bg-term/5">
           <h1 className="text-2xl font-terminal glow-text mb-1">tg@psiblades333</h1>
-          <p className="text-xs text-term/50">OS: Ubuntu 24.04 LTS</p>
-          <p className="text-xs text-term/50">KERNEL: Linux 6.8.0</p>
         </div>
         
-        {/* Статы юзера */}
         <div className="p-4 border-b border-term/30 flex justify-between bg-[#000000]/50">
           <div className="text-center">
             <div className="text-lg text-yellow-400 mb-1">★ {stars}</div>
@@ -475,13 +457,8 @@ function App() {
         </div>
 
         <div className="p-4 border-b border-term/30">
-          <div className="flex justify-between text-xs mb-2">
-            <span>SYSTEM_PROGRESS</span>
-            <span className="glow-text">{progress}%</span>
-          </div>
-          <div className="h-2 w-full bg-term/10 border border-term/30">
-            <div className="h-full bg-term glow-box transition-all duration-500" style={{ width: `${progress}%` }}></div>
-          </div>
+          <div className="flex justify-between text-xs mb-2"><span>PROGRESS</span><span className="glow-text">{progress}%</span></div>
+          <div className="h-2 w-full bg-term/10 border border-term/30"><div className="h-full bg-term glow-box transition-all duration-500" style={{ width: `${progress}%` }}></div></div>
         </div>
 
         <nav className="flex-1 overflow-y-auto p-2">
@@ -511,14 +488,13 @@ function App() {
             <button onClick={() => signOut(auth)} className="text-red-500 hover:bg-red-500 hover:text-black px-2 py-1 border border-red-500 transition-colors">EXIT</button>
           </div>
           {isAdmin && (
-            <button onClick={() => setShowAdmin(true)} className="w-full py-2 bg-term/10 text-term border border-term/30 rounded text-xs hover:bg-term/20 transition flex items-center justify-center gap-2">
-              <i data-lucide="shield" className="w-4 h-4"></i> ADMIN_PANEL
+            <button onClick={() => setShowAdmin(true)} className="w-full py-2 bg-term/10 text-term border border-term/30 rounded text-xs hover:bg-term/20 transition">
+              ADMIN_PANEL
             </button>
           )}
         </div>
       </aside>
 
-      {/* Контент */}
       <main className="flex-1 overflow-y-auto p-8 relative">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8 border-b border-term/30 pb-4">
