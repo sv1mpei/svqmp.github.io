@@ -93,6 +93,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// --- РАСШИРЕННЫЙ КУРС ---
 const COURSE_DATA = [
   { id: 'ch1', title: 'MODULE_01: BASICS', lessons: [
     { id: '1.1', title: '1.1_FORMULAS', theory: '> Import math.h', tasks: [
@@ -110,11 +111,25 @@ const COURSE_DATA = [
   { id: 'ch4', title: 'MODULE_04: FUNCTIONS', lessons: [
     { id: '4.1', title: '4.1_FUNCTIONS', theory: '> Pass arrays to funcs.', tasks: [
       { id: 't4_1', title: 'SUM_ARRAY', desc: '{1,2,3} -> 6.', init: '#include <stdio.h>\nint sumArray(int a[], int n){\n // code\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', sol: '#include <stdio.h>\nint sumArray(int a[], int n){\n int s=0; for(int i=0;i<n;i++) s+=a[i]; return s;\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', exp: '6' }
+    ]},
+    { id: '4.3', title: '4.3_MULTIPLE_ARRAYS', theory: '> Process two arrays.', tasks: [
+      { id: 't4_3_1', title: 'ELEM_SUM', desc: 'A={1,2}, B={10,20} -> 11 22.', init: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={10,20};\n // code\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={10,20};\n for(int i=0;i<2;i++) printf("%d ", A[i]+B[i]);\n printf("\\n");\n return 0;\n}', exp: '11 22' },
+      { id: 't4_3_2', title: 'MAX_TWO', desc: 'A={3,9,1}, B={2,7,8}. Find max. Exp: 9.', init: '#include <stdio.h>\nint main(){\n int A[]={3,9,1}, B[]={2,7,8}, m=A[0];\n // code\n printf("%d\\n",m);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int A[]={3,9,1}, B[]={2,7,8}, m=A[0];\n for(int i=0;i<3;i++) if(A[i]>m) m=A[i];\n for(int i=0;i<3;i++) if(B[i]>m) m=B[i];\n printf("%d\\n",m);\n return 0;\n}', exp: '9' },
+      { id: 't4_3_3', title: 'MERGE', desc: 'A={1,2}, B={3,4} -> 1 2 3 4.', init: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={3,4};\n // code\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={3,4};\n for(int i=0;i<2;i++) printf("%d ", A[i]);\n for(int i=0;i<2;i++) printf("%d ", B[i]);\n printf("\\n");\n return 0;\n}', exp: '1 2 3 4' }
     ]}
   ]},
-  { id: 'ch6', title: 'MODULE_06: TEXT', lessons: [
-    { id: '6.5', title: '6.5_TEXT_REPLACE', theory: '> String processing.', tasks: [
-      { id: 't6_5', title: 'REPLACE_A', desc: 'Replace "a" with "o" in "data". Exp: "doto".', init: '#include <stdio.h>\nint main(){\n char str[]="data";\n // code\n printf("%s\\n",str);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="data";\n for(int i=0; str[i]!=\'\\0\'; i++) if(str[i]==\'a\') str[i]=\'o\';\n printf("%s\\n",str);\n return 0;\n}', exp: 'doto' }
+  { id: 'ch6', title: 'MODULE_06: TEXT & STRUCTS', lessons: [
+    { id: '6.1', title: '6.1_STRUCTS', theory: '> Struct creation.', tasks: [
+      { id: 't6_1_1', title: 'BASIC_STRUCT', desc: 'Create Student (Ivan, 5). Print "Ivan 5".', init: '#include <stdio.h>\n#include <string.h>\nstruct Student { char name[50]; int grade; };\nint main(){\n // code\n return 0;\n}', sol: '#include <stdio.h>\n#include <string.h>\nstruct Student { char name[50]; int grade; };\nint main(){\n struct Student s;\n strcpy(s.name, "Ivan");\n s.grade = 5;\n printf("%s %d\\n", s.name, s.grade);\n return 0;\n}', exp: 'Ivan 5' },
+      { id: 't6_1_2', title: 'STRUCT_ARRAY', desc: 'Array of 2 students {4}, {5}. Sum grades. Exp: 9.', init: '#include <stdio.h>\nstruct Student { int grade; };\nint main(){\n struct Student s[2] = {{4}, {5}};\n int sum=0;\n // code\n printf("%d\\n",sum);\n return 0;\n}', sol: '#include <stdio.h>\nstruct Student { int grade; };\nint main(){\n struct Student s[2] = {{4}, {5}};\n int sum=0;\n for(int i=0;i<2;i++) sum+=s[i].grade;\n printf("%d\\n",sum);\n return 0;\n}', exp: '9' }
+    ]},
+    { id: '6.2', title: '6.2_TEXT_PROC', theory: '> String processing.', tasks: [
+      { id: 't6_2_1', title: 'STR_LEN', desc: 'Length of "Hello" (no string.h). Exp: 5.', init: '#include <stdio.h>\nint main(){\n char str[]="Hello";\n int len=0;\n // code\n printf("%d\\n",len);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="Hello";\n int len=0;\n while(str[len]!=\'\\0\') len++;\n printf("%d\\n",len);\n return 0;\n}', exp: '5' },
+      { id: 't6_2_2', title: 'COUNT_A', desc: 'Count "a" in "data". Exp: 2.', init: '#include <stdio.h>\nint main(){\n char str[]="data";\n int count=0;\n // code\n printf("%d\\n",count);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="data";\n int count=0;\n for(int i=0; str[i]!=\'\\0\'; i++) if(str[i]==\'a\') count++;\n printf("%d\\n",count);\n return 0;\n}', exp: '2' }
+    ]},
+    { id: '6.3', title: '6.3_ADV_TEXT', theory: '> Advanced text operations.', tasks: [
+      { id: 't6_3_1', title: 'REVERSE_STR', desc: 'Reverse "abc" -> "cba".', init: '#include <stdio.h>\n#include <string.h>\nint main(){\n char str[]="abc";\n // code\n printf("%s\\n",str);\n return 0;\n}', sol: '#include <stdio.h>\n#include <string.h>\nint main(){\n char str[]="abc";\n int n = strlen(str);\n for(int i=0; i<n/2; i++) {\n     char temp = str[i];\n     str[i] = str[n-1-i];\n     str[n-1-i] = temp;\n }\n printf("%s\\n",str);\n return 0;\n}', exp: 'cba' },
+      { id: 't6_3_2', title: 'COUNT_SPACES', desc: 'Count spaces in "a b c". Exp: 2.', init: '#include <stdio.h>\nint main(){\n char str[]="a b c";\n int count=0;\n // code\n printf("%d\\n",count);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="a b c";\n int count=0;\n for(int i=0; str[i]!=\'\\0\'; i++) if(str[i]==\' \') count++;\n printf("%d\\n",count);\n return 0;\n}', exp: '2' }
     ]}
   ]}
 ];
@@ -323,7 +338,7 @@ function AdminPanel({ onClose, currentUser }) {
       </div>
 
       {loading ? (
-        <div className="text-term">&gt; FETCHING_DATA...</div> // Исправлено здесь! Заменил > на &gt;
+        <div className="text-term">&gt; FETCHING_DATA...</div>
       ) : (
         <div className="bg-panel border border-term/30 rounded overflow-hidden">
           <table className="w-full text-left text-sm">
