@@ -3,36 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CodeMaster: Blue Neon Edition</title>
+<title>tg@psiblades333</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['"Fira Code"', 'monospace'] },
+        fontFamily: { 
+          sans: ['"Fira Code"', 'monospace'], 
+          terminal: ['"VT323"', 'monospace'] 
+        },
         colors: {
-          brand: { DEFAULT: '#00f3ff', hover: '#00d2ff', dark: '#0066ff', glow: 'rgba(0, 243, 255, 0.4)' },
-          dark: { DEFAULT: '#020617', panel: '#0f172a', border: '#1e293b' }
+          term: { DEFAULT: '#00ff41', dark: '#003b00', glow: 'rgba(0, 255, 65, 0.4)' },
+          bg: '#050505',
+          panel: '#0a0a0a'
         }
       }
     }
   }
 </script>
 <style>
-  body { background-color: #020617; color: #e2e8f0; font-family: 'Inter', sans-serif; overflow: hidden; }
-  .neon-text { text-shadow: 0 0 10px rgba(0, 243, 255, 0.6); }
-  .neon-box { box-shadow: 0 0 15px rgba(0, 243, 255, 0.15), inset 0 0 10px rgba(0, 243, 255, 0.05); border: 1px solid rgba(0, 243, 255, 0.3); }
-  .neon-btn { box-shadow: 0 0 10px rgba(0, 243, 255, 0.4); }
+  body { background-color: #050505; color: #00ff41; font-family: 'Fira Code', monospace; overflow: hidden; }
+  /* Эффект CRT-монитора (сканлайны) */
+  body::after {
+    content: " ";
+    display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 9999; background-size: 100% 3px, 3px 100%; pointer-events: none; opacity: 0.6;
+  }
+  .glow-text { text-shadow: 0 0 5px #00ff41, 0 0 10px #00ff41; }
+  .glow-box { box-shadow: 0 0 10px rgba(0, 255, 65, 0.2), inset 0 0 10px rgba(0, 255, 65, 0.1); border: 1px solid rgba(0, 255, 65, 0.3); }
+  .cursor::after { content: '_'; animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: #020617; }
-  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
+  ::-webkit-scrollbar-track { background: #050505; }
+  ::-webkit-scrollbar-thumb { background: #003b00; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #00ff41; }
+  input, textarea { background: transparent !important; border: none !important; border-bottom: 1px solid #003b00 !important; border-radius: 0 !important; color: #00ff41 !important; box-shadow: none !important; }
+  input:focus, textarea:focus { border-bottom: 1px solid #00ff41 !important; outline: none !important; }
 </style>
 </head>
 <body>
@@ -47,7 +61,6 @@ const React = window.React;
 const { useState, useEffect } = React;
 const { createRoot } = window.ReactDOM;
 
-// --- ТВОЙ FIREBASE КОНФИГ ---
 const firebaseConfig = {
   apiKey: "AIzaSyBoNhWX_8vGWaQl9rgFeq2Ni-YXpjMbI5Q",
   authDomain: "mpei-aad98.firebaseapp.com",
@@ -57,36 +70,55 @@ const firebaseConfig = {
   appId: "1:1012888887163:web:a9fc5cc1f928277bf327de"
 };
 
-let app, auth, db;
-let initError = null;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-try {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-} catch (e) {
-  initError = "Ошибка инициализации Firebase: " + e.message;
-  console.error(e);
-}
-
-// --- КУРС ---
+// --- КУРС (До 6.5) ---
 const COURSE_DATA = [
-  { id: 'ch1', title: 'Глава 1. Основы C', lessons: [
-    { id: '1.1', title: '1.1. Формулы', theory: 'Подключите <code>&lt;math.h&gt;</code>.', tasks: [
-      { id: 't1_1', title: 'Формула 1', desc: 'f(x)=√(e^(2.3x))−sin(πx/(x+2/3))+1.7 при x=0.5. Ответ ≈2.45833.', init: '#include <stdio.h>\n#include <math.h>\nint main(){\n double x=0.5;\n // код\n return 0;\n}', sol: '#include <stdio.h>\n#include <math.h>\nint main(){\n double x=0.5;\n printf("%.5f\\n", sqrt(exp(2.3*x))-sin(M_PI*x/(x+2.0/3.0))+1.7);\n return 0;\n}', exp: '2.45833' }
-    ]}
-  ]},
-  { id: 'ch2', title: 'Глава 2. 1D Массивы', lessons: [
-    { id: '2.2', title: '2.2. Ветвление в цикле ⭐', theory: 'Условие <code>if</code> внутри цикла <code>for</code>.', tasks: [
-      { id: 't2_1', title: 'Сумма чётных', desc: 'Массив {1,2,3,4,5,6}. Найдите сумму чётных. Ответ: 12.', init: '#include <stdio.h>\nint main(){\n int a[]={1,2,3,4,5,6}, s=0;\n // код\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={1,2,3,4,5,6}, s=0;\n for(int i=0;i<6;i++) if(a[i]%2==0) s+=a[i];\n printf("%d\\n",s);\n return 0;\n}', exp: '12' }
+  { id: 'ch1', title: 'MODULE_01: BASICS', lessons: [
+    { id: '1.1', title: '1.1_FORMULAS', theory: '> Import math.h for math operations.', tasks: [
+      { id: 't1_1', title: 'FORMULA_1', desc: 'f(x)=√(e^(2.3x))−sin(πx/(x+2/3))+1.7 at x=0.5. Exp: 2.45833.', init: '#include <stdio.h>\n#include <math.h>\nint main(){\n double x=0.5;\n // code\n return 0;\n}', sol: '#include <stdio.h>\n#include <math.h>\nint main(){\n double x=0.5;\n printf("%.5f\\n", sqrt(exp(2.3*x))-sin(M_PI*x/(x+2.0/3.0))+1.7);\n return 0;\n}', exp: '2.45833' }
     ]},
-    { id: '2.4', title: '2.4. Поиск по условию ⭐', theory: 'Поиск без break. Используйте флаг <code>idx == -1</code>.', tasks: [
-      { id: 't2_3', title: 'Первый отрицательный', desc: 'Массив {5,3,-2,7,-1}. Индекс первого отрицательного. Ответ: 2.', init: '#include <stdio.h>\nint main(){\n int a[]={5,3,-2,7,-1}, idx=-1;\n // код\n printf("%d\\n",idx);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={5,3,-2,7,-1}, idx=-1;\n for(int i=0;i<5;i++) if(a[i]<0 && idx==-1) idx=i;\n printf("%d\\n",idx);\n return 0;\n}', exp: '2' }
+    { id: '1.4', title: '1.4_SUMS', theory: '> Accumulate sum in loop.', tasks: [
+      { id: 't1_3', title: 'SUM_1_TO_100', desc: 'Sum from 1 to 100. Exp: 5050.', init: '#include <stdio.h>\nint main(){\n int s=0;\n // code\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int s=0;\n for(int i=1;i<=100;i++) s+=i;\n printf("%d\\n",s);\n return 0;\n}', exp: '5050' }
     ]}
   ]},
-  { id: 'ch4', title: 'Глава 4. Подпрограммы', lessons: [
-    { id: '4.1', title: '4.1. Функции для массивов ⭐', theory: 'Передача массива: <code>int func(int a[], int n)</code>.', tasks: [
-      { id: 't4_1', title: 'sumArray', desc: 'Напишите функцию суммы. Проверка: {1,2,3} → 6.', init: '#include <stdio.h>\nint sumArray(int a[], int n){\n // код\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', sol: '#include <stdio.h>\nint sumArray(int a[], int n){\n int s=0; for(int i=0;i<n;i++) s+=a[i]; return s;\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', exp: '6' }
+  { id: 'ch2', title: 'MODULE_02: ARRAYS', lessons: [
+    { id: '2.2', title: '2.2_BRANCHING', theory: '> If inside loop.', tasks: [
+      { id: 't2_1', title: 'SUM_EVEN', desc: 'Array {1,2,3,4,5,6}. Sum of even. Exp: 12.', init: '#include <stdio.h>\nint main(){\n int a[]={1,2,3,4,5,6}, s=0;\n // code\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={1,2,3,4,5,6}, s=0;\n for(int i=0;i<6;i++) if(a[i]%2==0) s+=a[i];\n printf("%d\\n",s);\n return 0;\n}', exp: '12' }
+    ]},
+    { id: '2.4', title: '2.4_SEARCH', theory: '> Search without break. Use flag.', tasks: [
+      { id: 't2_3', title: 'FIRST_NEGATIVE', desc: 'Array {5,3,-2,7,-1}. Index of first negative. Exp: 2.', init: '#include <stdio.h>\nint main(){\n int a[]={5,3,-2,7,-1}, idx=-1;\n // code\n printf("%d\\n",idx);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={5,3,-2,7,-1}, idx=-1;\n for(int i=0;i<5;i++) if(a[i]<0 && idx==-1) idx=i;\n printf("%d\\n",idx);\n return 0;\n}', exp: '2' }
+    ]}
+  ]},
+  { id: 'ch3', title: 'MODULE_03: MATRICES', lessons: [
+    { id: '3.1', title: '3.1_MATRIX_SUM', theory: '> 2D arrays.', tasks: [
+      { id: 't3_1', title: 'MATRIX_SUM', desc: 'Matrix 2x2 {{1,2},{3,4}}. Exp: 10.', init: '#include <stdio.h>\nint main(){\n int m[2][2]={{1,2},{3,4}}, s=0;\n // code\n printf("%d\\n",s);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int m[2][2]={{1,2},{3,4}}, s=0;\n for(int i=0;i<2;i++) for(int j=0;j<2;j++) s+=m[i][j];\n printf("%d\\n",s);\n return 0;\n}', exp: '10' }
+    ]}
+  ]},
+  { id: 'ch4', title: 'MODULE_04: FUNCTIONS', lessons: [
+    { id: '4.1', title: '4.1_FUNCTIONS', theory: '> Pass array to function.', tasks: [
+      { id: 't4_1', title: 'SUM_ARRAY_FUNC', desc: '{1,2,3} -> 6.', init: '#include <stdio.h>\nint sumArray(int a[], int n){\n // code\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', sol: '#include <stdio.h>\nint sumArray(int a[], int n){\n int s=0; for(int i=0;i<n;i++) s+=a[i]; return s;\n}\nint main(){\n int x[]={1,2,3};\n printf("%d\\n", sumArray(x,3));\n return 0;\n}', exp: '6' }
+    ]},
+    { id: '4.3', title: '4.3_MULTIPLE_ARRAYS', theory: '> Process two arrays.', tasks: [
+      { id: 't4_2', title: 'ELEMENT_WISE_SUM', desc: 'A={1,2}, B={10,20} -> 11 22.', init: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={10,20};\n // code\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int A[]={1,2}, B[]={10,20};\n for(int i=0;i<2;i++) printf("%d ", A[i]+B[i]);\n printf("\\n");\n return 0;\n}', exp: '11 22' }
+    ]}
+  ]},
+  { id: 'ch5', title: 'MODULE_05: DESIGN', lessons: [
+    { id: '5.1', title: '5.1_CONDITION_EXTREMA', theory: '> Max among evens.', tasks: [
+      { id: 't5_1', title: 'MAX_EVEN', desc: '{3,8,2,9,4} -> 8.', init: '#include <stdio.h>\nint main(){\n int a[]={3,8,2,9,4}, m=-1;\n // code\n printf("%d\\n",m);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n int a[]={3,8,2,9,4}, m=-1;\n for(int i=0;i<5;i++) if(a[i]%2==0 && a[i]>m) m=a[i];\n printf("%d\\n",m);\n return 0;\n}', exp: '8' }
+    ]}
+  ]},
+  { id: 'ch6', title: 'MODULE_06: TEXT & STRUCTS', lessons: [
+    { id: '6.1', title: '6.1_STRUCTS', theory: '> struct data types.', tasks: [
+      { id: 't6_1', title: 'STRUCT_STUDENT', desc: 'Student name "Ivan", grade 5. Print "Ivan 5".', init: '#include <stdio.h>\n#include <string.h>\nstruct Student { char name[50]; int grade; };\nint main(){\n // code\n return 0;\n}', sol: '#include <stdio.h>\n#include <string.h>\nstruct Student { char name[50]; int grade; };\nint main(){\n struct Student s;\n strcpy(s.name, "Ivan");\n s.grade = 5;\n printf("%s %d\\n", s.name, s.grade);\n return 0;\n}', exp: 'Ivan 5' }
+    ]},
+    { id: '6.2', title: '6.2_TEXT_PROC', theory: '> char arrays (strings).', tasks: [
+      { id: 't6_2', title: 'STRING_LENGTH', desc: 'Length of "Hello" (no string.h).', init: '#include <stdio.h>\nint main(){\n char str[]="Hello";\n int len=0;\n // code\n printf("%d\\n",len);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="Hello";\n int len=0;\n while(str[len]!=\'\\0\') len++;\n printf("%d\\n",len);\n return 0;\n}', exp: '5' }
+    ]},
+    { id: '6.5', title: '6.5_TEXT_REPLACE', theory: '> Search and replace in text.', tasks: [
+      { id: 't6_5', title: 'REPLACE_A', desc: 'Replace all "a" with "o" in "data". Exp: "doto".', init: '#include <stdio.h>\nint main(){\n char str[]="data";\n // code\n printf("%s\\n",str);\n return 0;\n}', sol: '#include <stdio.h>\nint main(){\n char str[]="data";\n for(int i=0; str[i]!=\'\\0\'; i++) if(str[i]==\'a\') str[i]=\'o\';\n printf("%s\\n",str);\n return 0;\n}', exp: 'doto' }
     ]}
   ]}
 ];
@@ -101,26 +133,6 @@ async function runC(code) {
     if (data.run.stderr) return { success: false, msg: data.run.stderr };
     return { success: true, out: data.run.stdout.trim() };
   } catch (e) { return { success: false, msg: e.message }; }
-}
-
-// --- КОМПОНЕНТ ОШИБКИ ---
-function ErrorScreen({ error }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[#020617] p-4">
-      <div className="max-w-2xl w-full p-8 bg-red-500/10 border border-red-500/50 rounded-xl">
-        <h1 className="text-2xl font-mono text-red-400 mb-4">SYSTEM_FAILURE</h1>
-        <p className="text-red-300 font-mono text-sm mb-4">Приложение не смогло запуститься. Возможные причины:</p>
-        <ul className="list-disc list-inside text-red-300 font-mono text-sm mb-6 space-y-2">
-          <li>Ошибка в конфигурации Firebase (неверный API ключ).</li>
-          <li>Домен не добавлен в Firebase (Authorized domains).</li>
-          <li>Ошибка в коде JavaScript.</li>
-        </ul>
-        <div className="bg-[#000000] p-4 rounded text-red-400 font-mono text-xs overflow-auto">
-          {error}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 // --- КОМПОНЕНТЫ ---
@@ -145,37 +157,91 @@ function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-dark via-dark to-dark p-4">
-      <div className="w-full max-w-md p-8 bg-dark-panel border border-brand/30 relative neon-box rounded-xl">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-brand-dark rounded-t-xl"></div>
-        <h1 className="text-3xl font-mono font-bold mb-2 text-center neon-text text-white">{isReg ? 'SYSTEM_REGISTER' : 'SYSTEM_LOGIN'}</h1>
-        <p className="text-slate-400 text-center mb-8 text-sm">Access to C-Course Database</p>
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#050505]">
+      <div className="w-full max-w-md p-8 bg-panel border border-term/30 relative glow-box font-mono">
+        <div className="absolute top-0 left-0 bg-term text-black px-2 py-0.5 text-xs font-bold font-sans">SYSTEM_ACCESS</div>
+        <h1 className="text-3xl font-terminal mb-6 glow-text mt-4">root@psiblades333:~# ./login.sh</h1>
         
-        {err && <div className="text-red-400 mb-4 border border-red-500/30 bg-red-500/10 p-2 rounded text-sm font-mono">{err}</div>}
+        {err && <div className="text-red-500 mb-4 border border-red-500 p-2 text-sm">{err}</div>}
         
-        <form onSubmit={handleSubmit} className="space-y-5 font-mono text-sm">
+        <form onSubmit={handleSubmit} className="space-y-6 text-sm">
           <div>
-            <label className="block text-brand mb-1">EMAIL_ADDRESS</label>
-            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full bg-dark border border-slate-700 rounded-lg px-4 py-3 text-white outline-none focus:border-brand transition" />
+            <label className="block text-term mb-1">{'>'} ENTER_EMAIL:</label>
+            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full px-2 py-1" />
           </div>
           <div>
-            <label className="block text-brand mb-1">PASSWORD</label>
-            <input type="password" required minLength="6" value={pass} onChange={e => setPass(e.target.value)} className="w-full bg-dark border border-slate-700 rounded-lg px-4 py-3 text-white outline-none focus:border-brand transition" />
+            <label className="block text-term mb-1">{'>'} ENTER_PASSWORD:</label>
+            <input type="password" required minLength="6" value={pass} onChange={e => setPass(e.target.value)} className="w-full px-2 py-1" />
           </div>
-          <button disabled={loading} type="submit" className="w-full mt-4 py-3 bg-brand-dark hover:bg-brand text-white font-bold uppercase rounded-lg transition neon-btn">
-            {loading ? 'CONNECTING...' : isReg ? 'REGISTER' : 'LOGIN'}
+          <button disabled={loading} type="submit" className="w-full mt-6 py-2 border border-term hover:bg-term hover:text-black transition-colors font-bold tracking-widest uppercase">
+            {loading ? 'CONNECTING...' : isReg ? 'CREATE_ACCESS' : 'AUTHENTICATE'}
           </button>
         </form>
         
-        <div className="mt-8 text-xs text-center text-brand/60 cursor-pointer hover:text-brand font-mono" onClick={() => setIsReg(!isReg)}>
-          {isReg ? '> EXISTING_USER_LOGIN' : '> CREATE_NEW_ACCOUNT'}
+        <div className="mt-8 text-xs text-term/60 cursor-pointer hover:text-term" onClick={() => setIsReg(!isReg)}>
+          {isReg ? '> RETURN TO LOGIN' : '> NO ACCESS? REGISTER_NEW_USER'}
         </div>
       </div>
     </div>
   );
 }
 
-function TaskCard({ task, savedCode, onSave, onComplete, isCompleted }) {
+function RouletteModal({ onClose, stars, setStars, energy, setEnergy, userId }) {
+  const [spinning, setSpinning] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const spin = async () => {
+    if (stars < 2 || spinning) return;
+    setSpinning(true);
+    setResult(null);
+    setStars(s => s - 2);
+    
+    setTimeout(async () => {
+      const win = Math.random() < 0.25;
+      if (win) {
+        setEnergy(e => e + 1);
+        setResult({ type: 'success', msg: '> СИСТЕМА: ВЫ ВЫБИЛИ ЭНЕРГОС! +1 ЭНЕРГОС' });
+      } else {
+        setResult({ type: 'error', msg: '> СИСТЕМА: ПУСТО. ПОПРОБУЙТЕ ЕЩЕ РАЗ.' });
+      }
+      setSpinning(false);
+      
+      // Синхронизация с БД
+      await setDoc(doc(db, 'users', userId), { stars: win ? stars - 2 : stars - 2, energy: win ? energy + 1 : energy }, { merge: true });
+    }, 1500);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 font-mono">
+      <div className="bg-panel border border-term glow-box p-8 rounded-lg w-full max-w-md text-center relative">
+        <button onClick={onClose} className="absolute top-2 right-4 text-term/50 hover:text-term text-xl">X</button>
+        <h2 className="text-2xl text-term glow-text mb-2">ROULETTE.EXE</h2>
+        <p className="text-xs text-term/50 mb-6">Шанс выбить энергос: 25%</p>
+        
+        <div className="flex justify-center gap-10 mb-8">
+          <div>
+            <div className="text-3xl text-yellow-400 mb-1">★ {stars}</div>
+            <div className="text-xs text-term/50">ЗВЕЗДЫ</div>
+          </div>
+          <div>
+            <div className="text-3xl text-blue-400 mb-1">⚡ {energy}</div>
+            <div className="text-xs text-term/50">ЭНЕРГОС</div>
+          </div>
+        </div>
+
+        <div className={`h-24 border border-term/30 flex items-center justify-center mb-6 bg-black ${spinning ? 'animate-pulse' : ''}`}>
+          {spinning ? <span className="text-term text-xl">КРУТИМ...</span> : result ? <span className={`text-sm ${result.type === 'success' ? 'text-term' : 'text-red-500'}`}>{result.msg}</span> : <span className="text-term/30 text-sm">ОЖИДАНИЕ ЗАПУСКА...</span>}
+        </div>
+
+        <button onClick={spin} disabled={stars < 2 || spinning} className="w-full py-3 border border-term text-term hover:bg-term hover:text-black transition-colors uppercase font-bold tracking-wider disabled:opacity-50">
+          {spinning ? 'ВРАЩЕНИЕ...' : stars < 2 ? 'НУЖНО 2 ЗВЕЗДЫ' : 'ЗАПУСТИТЬ (2 ★)'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function TaskCard({ task, savedCode, onSave, onComplete, isCompleted, addStar }) {
   const [code, setCode] = useState(savedCode || task.init);
   const [result, setResult] = useState(null);
   const [showSol, setShowSol] = useState(false);
@@ -183,16 +249,20 @@ function TaskCard({ task, savedCode, onSave, onComplete, isCompleted }) {
 
   const compile = async () => {
     setLoading(true);
-    setResult({ type: 'info', msg: '> COMPILING...' });
+    setResult({ type: 'info', msg: '> COMPILING SOURCE CODE...' });
     const r = await runC(code);
     if (!r.success) {
       setResult({ type: 'error', msg: `[FATAL_ERROR]\n${r.msg}` });
     } else {
       const isNum = !isNaN(parseFloat(task.exp)) && task.exp.includes('.');
       const success = isNum ? Math.abs(parseFloat(r.out) - parseFloat(task.exp)) < 0.01 : r.out === task.exp;
+      
       if (success) {
-        setResult({ type: 'success', msg: `[ACCESS_GRANTED]\n> OUTPUT: ${r.out}` });
-        onComplete();
+        setResult({ type: 'success', msg: `[ACCESS_GRANTED]\n> OUTPUT: ${r.out}\n> +1 ★ ПОЛУЧЕНО.` });
+        if (!isCompleted) {
+          onComplete();
+          addStar();
+        }
       } else {
         setResult({ type: 'error', msg: `[ACCESS_DENIED]\n> EXPECTED: ${task.exp}\n> RECEIVED: ${r.out}` });
       }
@@ -201,19 +271,104 @@ function TaskCard({ task, savedCode, onSave, onComplete, isCompleted }) {
   };
 
   return (
-    <div className="mb-8 border border-dark-border bg-dark-panel/50 rounded-xl p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <h3 className="text-lg font-bold text-white font-mono">{task.title}</h3>
-        {isCompleted && <span className="ml-auto text-xs bg-brand/20 text-brand px-2 py-1 rounded border border-brand/30 font-mono">SOLVED</span>}
+    <div className="mb-12 border-l-2 border-term/50 pl-6 relative">
+      <div className="absolute -left-[9px] top-2 w-4 h-4 bg-term rounded-full glow-box"></div>
+      <h3 className="text-xl font-bold glow-text mb-2 flex items-center gap-3 font-terminal tracking-wider">
+        {task.title} {isCompleted && <span className="text-xs bg-term text-black px-2 py-0.5">SOLVED</span>}
+      </h3>
+      <p className="text-term/70 text-sm mb-4">{task.desc}</p>
+      
+      <div className="relative">
+        <div className="absolute top-0 right-0 bg-term/10 px-2 py-1 text-xs text-term border-b border-l border-term/30">editor.c</div>
+        <textarea value={code} onChange={e => { setCode(e.target.value); onSave(e.target.value); }} spellCheck="false" className="w-full h-64 bg-[#000000] p-4 pt-10 font-mono text-sm resize-y" />
       </div>
-      <p className="text-slate-400 text-sm mb-6">{task.desc}</p>
-      <textarea value={code} onChange={e => { setCode(e.target.value); onSave(e.target.value); }} spellCheck="false" className="w-full h-64 bg-[#000000] text-slate-300 font-mono text-sm p-5 rounded-xl border border-dark-border outline-none focus:border-brand transition" />
-      <div className="flex gap-3 mt-4">
-        <button onClick={compile} disabled={loading} className="bg-brand-dark hover:bg-brand text-white px-5 py-2.5 rounded-lg font-mono text-sm transition neon-btn">{loading ? 'RUNNING...' : 'COMPILE'}</button>
-        <button onClick={() => setShowSol(!showSol)} className="bg-dark border border-dark-border hover:border-brand/50 text-slate-300 px-5 py-2.5 rounded-lg font-mono text-sm transition">SOURCE</button>
+      
+      <div className="flex flex-wrap gap-4 mt-4">
+        <button onClick={compile} disabled={loading} className="border border-term px-4 py-2 text-sm font-bold uppercase hover:bg-term hover:text-black transition-colors disabled:opacity-50">
+          {loading ? 'EXECUTING...' : './RUN_CODE'}
+        </button>
+        <button onClick={() => setShowSol(!showSol)} className="text-term/50 hover:text-term text-sm underline underline-offset-4">VIEW_SOURCE</button>
       </div>
-      {result && <div className={`mt-4 p-4 rounded-xl font-mono text-sm border whitespace-pre-wrap ${result.type === 'error' ? 'bg-red-500/10 border-red-500/30 text-red-400' : result.type === 'success' ? 'bg-brand/10 border-brand/30 text-brand' : 'bg-blue-500/10 border-blue-500/30 text-blue-400'}`}>{result.msg}</div>}
-      {showSol && <div className="mt-4 p-5 bg-[#000000] border border-dark-border rounded-xl overflow-x-auto"><pre className="font-mono text-sm text-slate-400"><code>{task.sol}</code></pre></div>}
+
+      {result && (
+        <div className={`mt-4 p-4 border font-mono text-sm whitespace-pre-wrap ${result.type === 'error' ? 'border-red-500 text-red-500 bg-red-500/10' : result.type === 'success' ? 'border-term text-term bg-term/10 glow-box' : 'border-blue-500 text-blue-500'}`}>
+          {result.msg}
+        </div>
+      )}
+
+      {showSol && (
+        <div className="mt-4 p-4 bg-[#000000] border border-term/30 overflow-x-auto">
+          <div className="text-xs text-term/50 mb-2">// SOURCE_DECRYPTED</div>
+          <pre className="font-mono text-sm text-term/80"><code>{task.sol}</code></pre>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminPanel({ onClose, currentUser }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchUsers = async () => {
+    try {
+      const snap = await getDocs(collection(db, 'users'));
+      setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    } catch (e) { console.error(e); }
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchUsers(); }, []);
+
+  const grant = async (id, type) => {
+    const userRef = doc(db, 'users', id);
+    const snap = await getDoc(userRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      if (type === 'star') await updateDoc(userRef, { stars: (data.stars || 0) + 10 });
+      if (type === 'energy') await updateDoc(userRef, { energy: (data.energy || 0) + 1 });
+      if (type === 'reset') await updateDoc(userRef, { completed: {}, code: {}, stars: 0, energy: 0 });
+      fetchUsers();
+    }
+  };
+
+  return (
+    <div className="absolute inset-0 bg-bg z-50 flex flex-col p-8 overflow-y-auto font-mono">
+      <div className="flex justify-between items-center mb-8 border-b border-term/30 pb-4">
+        <h1 className="text-3xl text-term glow-text flex items-center gap-3">
+          <i data-lucide="shield-alert" className="w-8 h-8"></i> ADMIN_TERMINAL
+        </h1>
+        <button onClick={onClose} className="text-term/60 hover:text-term border border-term/30 px-4 py-2 text-sm">CLOSE_PANEL</button>
+      </div>
+
+      {loading ? <div className="text-term">> FETCHING_DATA...</div> : (
+        <div className="bg-panel border border-term/30 rounded overflow-hidden">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#000000] text-term border-b border-term/30">
+              <tr>
+                <th className="p-4">EMAIL</th>
+                <th className="p-4">STARS ★</th>
+                <th className="p-4">ENERGY ⚡</th>
+                <th className="p-4">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map(u => (
+                <tr key={u.id} className="border-b border-term/10 hover:bg-term/5">
+                  <td className="p-4 text-term/80">{u.email} {u.id === currentUser.uid && '(YOU)'}</td>
+                  <td className="p-4 text-yellow-400">{u.stars || 0}</td>
+                  <td className="p-4 text-blue-400">{u.energy || 0}</td>
+                  <td className="p-4 flex gap-2">
+                    <button onClick={() => grant(u.id, 'star')} className="text-yellow-400 border border-yellow-400/30 hover:bg-yellow-400/10 px-2 py-1 text-xs">+10 ★</button>
+                    <button onClick={() => grant(u.id, 'energy')} className="text-blue-400 border border-blue-400/30 hover:bg-blue-400/10 px-2 py-1 text-xs">+1 ⚡</button>
+                    <button onClick={() => grant(u.id, 'reset')} className="text-red-400 border border-red-400/30 hover:bg-red-400/10 px-2 py-1 text-xs">RESET</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
@@ -222,76 +377,126 @@ function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeLesson, setActiveLesson] = useState(COURSE_DATA[0].lessons[0]);
+  
+  // Стейты геймификации и прогресса
   const [completed, setCompleted] = useState({});
   const [savedCode, setSavedCode] = useState({});
-  const [fatalError, setFatalError] = useState(initError);
+  const [stars, setStars] = useState(0);
+  const [energy, setEnergy] = useState(0);
+  
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [showRoulette, setShowRoulette] = useState(false);
 
   useEffect(() => {
-    if (!auth) return;
-
     const unsub = onAuthStateChanged(auth, async (u) => {
-      try {
-        if (u) {
-          setUser(u);
-          const snap = await getDoc(doc(db, 'users', u.uid));
-          if (snap.exists()) {
-            setCompleted(snap.data().completed || {});
-            setSavedCode(snap.data().code || {});
-          }
-        } else {
-          setUser(null);
+      if (u) {
+        setUser(u);
+        const snap = await getDoc(doc(db, 'users', u.uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          setCompleted(data.completed || {});
+          setSavedCode(data.code || {});
+          setStars(data.stars || 0);
+          setEnergy(data.energy || 0);
         }
-      } catch (err) {
-        console.error("Auth error:", err);
-        setFatalError(err.message);
-      } finally {
-        setLoading(false);
+        try {
+          const adminSnap = await getDoc(doc(db, 'config', 'admins'));
+          if (adminSnap.exists()) {
+            setIsAdmin(adminSnap.data().emails.map(e => e.toLowerCase()).includes(u.email.toLowerCase()));
+          }
+        } catch(e) {}
+      } else {
+        setUser(null);
+        setCompleted({}); setSavedCode({}); setStars(0); setEnergy(0); setIsAdmin(false);
       }
-    }, (error) => {
-      setFatalError(error.message);
       setLoading(false);
     });
     return unsub;
   }, []);
 
+  useEffect(() => {
+    if (window.lucide) window.lucide.createIcons();
+  }, [activeLesson, completed, user, showAdmin, showRoulette]);
+
   const saveProgress = async (lid, code) => {
     if (!user) return;
     const newCode = { ...savedCode, [lid]: code };
     setSavedCode(newCode);
-    try { await setDoc(doc(db, 'users', user.uid), { code: newCode }, { merge: true }); } catch(e) {}
+    await setDoc(doc(db, 'users', user.uid), { code: newCode }, { merge: true });
   };
 
   const markComplete = async (lid) => {
     if (!user) return;
     const newComp = { ...completed, [lid]: true };
     setCompleted(newComp);
-    try { await setDoc(doc(db, 'users', user.uid), { completed: newComp }, { merge: true }); } catch(e) {}
+    await setDoc(doc(db, 'users', user.uid), { completed: newComp }, { merge: true });
   };
 
-  if (fatalError) return <ErrorScreen error={fatalError} />;
-  if (loading) return <div className="min-h-screen bg-dark flex items-center justify-center font-mono text-brand neon-text text-xl">BOOTING_SYSTEM...</div>;
+  const addStar = async () => {
+    if (!user) return;
+    const ns = stars + 1;
+    setStars(ns);
+    await setDoc(doc(db, 'users', user.uid), { stars: ns }, { merge: true });
+  };
+
+  if (loading) return <div className="min-h-screen bg-bg flex items-center justify-center font-terminal text-2xl glow-text cursor">BOOTING_SYSTEM</div>;
   if (!user) return <AuthScreen />;
 
+  const totalTasks = COURSE_DATA.reduce((a, c) => a + c.lessons.length, 0);
+  const progress = Math.round((Object.keys(completed).length / totalTasks) * 100) || 0;
+
   return (
-    <div className="flex h-screen overflow-hidden bg-dark font-sans relative">
-      <aside className="w-80 bg-dark-panel border-r border-dark-border flex flex-col z-10">
-        <div className="p-6 border-b border-dark-border">
-          <h1 className="text-2xl font-mono font-bold text-brand neon-text">C-MASTER</h1>
+    <div className="flex h-screen overflow-hidden bg-bg font-mono relative text-sm">
+      {showAdmin && <AdminPanel onClose={() => setShowAdmin(false)} currentUser={user} />}
+      {showRoulette && <RouletteModal onClose={() => setShowRoulette(false)} stars={stars} setStars={setStars} energy={energy} setEnergy={setEnergy} userId={user.uid} />}
+
+      {/* Боковая панель */}
+      <aside className="w-80 bg-panel border-r border-term/30 flex flex-col">
+        <div className="p-4 border-b border-term/30 bg-term/5">
+          <h1 className="text-2xl font-terminal glow-text mb-1">tg@psiblades333</h1>
+          <p className="text-xs text-term/50">OS: Ubuntu 24.04 LTS</p>
+          <p className="text-xs text-term/50">KERNEL: Linux 6.8.0</p>
         </div>
-        <div className="p-5 border-b border-dark-border bg-[#000000]/30">
-          <div className="flex justify-between text-xs font-mono mb-2 text-slate-400"><span>PROGRESS</span><span className="text-brand">{Math.round((Object.keys(completed).length / COURSE_DATA.reduce((a,c)=>a+c.lessons.length,0))*100)}%</span></div>
-          <div className="h-2 w-full bg-dark-border rounded-full overflow-hidden"><div className="h-full bg-brand neon-box transition-all" style={{ width: `${Math.round((Object.keys(completed).length / COURSE_DATA.reduce((a,c)=>a+c.lessons.length,0))*100)}%` }}></div></div>
+        
+        {/* Статы юзера */}
+        <div className="p-4 border-b border-term/30 flex justify-between bg-[#000000]/50">
+          <div className="text-center">
+            <div className="text-lg text-yellow-400 mb-1">★ {stars}</div>
+            <div className="text-[10px] text-term/50">ЗВЕЗДЫ</div>
+          </div>
+          <div className="text-center">
+            <div className="text-lg text-blue-400 mb-1">⚡ {energy}</div>
+            <div className="text-[10px] text-term/50">ЭНЕРГОС</div>
+          </div>
+          <button onClick={() => setShowRoulette(true)} className="border border-term/30 px-3 text-xs text-term/80 hover:bg-term hover:text-black transition-colors">
+            РУЛЕТКА
+          </button>
         </div>
-        <nav className="flex-1 overflow-y-auto p-4 space-y-6">
+
+        <div className="p-4 border-b border-term/30">
+          <div className="flex justify-between text-xs mb-2">
+            <span>SYSTEM_PROGRESS</span>
+            <span className="glow-text">{progress}%</span>
+          </div>
+          <div className="h-2 w-full bg-term/10 border border-term/30">
+            <div className="h-full bg-term glow-box transition-all duration-500" style={{ width: `${progress}%` }}></div>
+          </div>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto p-2">
           {COURSE_DATA.map(mod => (
-            <div key={mod.id}>
-              <div className="text-xs font-bold text-slate-500 mb-2 px-2 font-mono">{mod.title}</div>
-              <ul className="space-y-1">
+            <div key={mod.id} className="mb-4">
+              <div className="text-xs font-bold text-term/50 mb-2 px-2">{mod.title}</div>
+              <ul>
                 {mod.lessons.map(les => (
                   <li key={les.id}>
-                    <button onClick={() => setActiveLesson(les)} className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-mono ${activeLesson.id === les.id ? 'bg-brand/10 text-brand border border-brand/30' : 'text-slate-400 hover:bg-dark-border'}`}>
+                    <button 
+                      onClick={() => { setActiveLesson(les); setShowAdmin(false); }}
+                      className={`w-full text-left px-2 py-1.5 flex items-center justify-between transition-colors ${activeLesson.id === les.id ? 'bg-term text-black font-bold' : 'hover:bg-term/10 text-term/80'}`}
+                    >
                       <span>{les.title}</span>
-                      {completed[les.id] && <span className="text-brand">✓</span>}
+                      {completed[les.id] && <span>[OK]</span>}
                     </button>
                   </li>
                 ))}
@@ -299,17 +504,40 @@ function App() {
             </div>
           ))}
         </nav>
-        <div className="p-4 border-t border-dark-border bg-[#000000]/50 flex justify-between items-center">
-          <div className="text-xs text-slate-400 font-mono truncate">{user.email}</div>
-          <button onClick={() => signOut(auth)} className="text-slate-500 hover:text-red-400 transition">Выйти</button>
+
+        <div className="p-4 border-t border-term/30 text-xs">
+          <div className="flex justify-between items-center mb-4">
+            <span className="truncate max-w-[180px] text-term/50">USR: {user.email}</span>
+            <button onClick={() => signOut(auth)} className="text-red-500 hover:bg-red-500 hover:text-black px-2 py-1 border border-red-500 transition-colors">EXIT</button>
+          </div>
+          {isAdmin && (
+            <button onClick={() => setShowAdmin(true)} className="w-full py-2 bg-term/10 text-term border border-term/30 rounded text-xs hover:bg-term/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="shield" className="w-4 h-4"></i> ADMIN_PANEL
+            </button>
+          )}
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto p-8 md:p-12 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-brand-dark/10 via-dark to-dark">
+
+      {/* Контент */}
+      <main className="flex-1 overflow-y-auto p-8 relative">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-mono text-white mb-6 border-b border-dark-border pb-4"><span className="text-brand">&gt;</span> {activeLesson.title}</h1>
-          <div className="bg-dark-panel border border-dark-border p-6 rounded-xl mb-8 text-slate-300 text-sm font-mono"><span dangerouslySetInnerHTML={{__html: activeLesson.theory}} /></div>
+          <div className="mb-8 border-b border-term/30 pb-4">
+            <h1 className="text-3xl font-terminal glow-text">{activeLesson.title} <span className="cursor"></span></h1>
+            <div className="mt-4 text-term/70 bg-term/5 p-4 border-l-2 border-term">
+              <span className="font-bold">INFO:</span> {activeLesson.theory}
+            </div>
+          </div>
+
           {activeLesson.tasks.map(task => (
-            <TaskCard key={task.id} task={task} savedCode={savedCode[task.id]} onSave={(code) => saveProgress(task.id, code)} onComplete={() => markComplete(activeLesson.id)} isCompleted={completed[activeLesson.id]} />
+            <TaskCard 
+              key={task.id} 
+              task={task} 
+              savedCode={savedCode[task.id]} 
+              onSave={(code) => saveProgress(task.id, code)}
+              onComplete={() => markComplete(activeLesson.id)}
+              isCompleted={completed[activeLesson.id]} 
+              addStar={addStar}
+            />
           ))}
         </div>
       </main>
