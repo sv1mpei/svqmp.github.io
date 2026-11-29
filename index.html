@@ -51,35 +51,27 @@
 <body>
 
 <div id="root">
-  <!-- Экран загрузки на случай, если библиотеки грузятся долго -->
   <div style="display:flex; height:100vh; align-items:center; justify-content:center; font-family:'VT323', monospace; font-size:2rem; text-shadow:0 0 10px #00ff41;">
     &gt; BOOTING_SYSTEM...
   </div>
 </div>
 
 <script>
-  // Глобальный перехватчик ошибок, чтобы вместо черного экрана был текст
   window.onerror = function(msg, url, line, col, error) {
     document.getElementById('root').innerHTML = `
       <div style="padding: 40px; color: #ff4444; font-family: monospace; background: #111; height: 100vh;">
         <h1 style="font-size: 24px; border-bottom: 1px solid #ff4444; padding-bottom: 10px;">[FATAL_SYSTEM_ERROR]</h1>
-        <p style="margin-top: 20px;">Приложение не смогло запуститься. Возможные причины:</p>
-        <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.5;">
-          <li>Блокировка CDN (не загрузился React или Firebase).</li>
-          <li>Ошибка в коде.</li>
-        </ul>
+        <p style="margin-top: 20px;">Приложение не смогло запуститься.</p>
         <div style="margin-top: 20px; padding: 15px; background: #220000; border: 1px solid #ff4444;">
           <strong>Ошибка:</strong> ${msg}<br>
           <strong>Строка:</strong> ${line}
         </div>
-        <p style="margin-top: 20px; color: #888;">Проверьте консоль разработчика (F12), если этот экран не появился.</p>
       </div>
     `;
   };
 </script>
 
 <script type="text/babel" data-type="module">
-// Загружаем Firebase через официальный ESM CDN
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -101,7 +93,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// --- КУРС ---
 const COURSE_DATA = [
   { id: 'ch1', title: 'MODULE_01: BASICS', lessons: [
     { id: '1.1', title: '1.1_FORMULAS', theory: '> Import math.h', tasks: [
@@ -139,8 +130,6 @@ async function runC(code) {
     return { success: true, out: data.run.stdout.trim() };
   } catch (e) { return { success: false, msg: "Ошибка сети при компиляции." }; }
 }
-
-// --- КОМПОНЕНТЫ ---
 
 function AuthScreen() {
   const [isReg, setIsReg] = useState(false);
@@ -333,7 +322,9 @@ function AdminPanel({ onClose, currentUser }) {
         <button onClick={onClose} className="text-term/60 hover:text-term border border-term/30 px-4 py-2 text-sm">CLOSE_PANEL</button>
       </div>
 
-      {loading ? <div className="text-term">> FETCHING_DATA...</div> : (
+      {loading ? (
+        <div className="text-term">&gt; FETCHING_DATA...</div> // Исправлено здесь! Заменил > на &gt;
+      ) : (
         <div className="bg-panel border border-term/30 rounded overflow-hidden">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#000000] text-term border-b border-term/30">
